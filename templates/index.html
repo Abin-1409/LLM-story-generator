@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Story Generator</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Header Section -->
+        <header class="text-center py-5 bg-gradient">
+            <div class="container">
+                <h1 class="display-4 fw-bold text-white mb-3">
+                    <i class="fas fa-magic me-3"></i>AI Story Generator
+                </h1>
+                <p class="lead text-white-50">Unleash your creativity with AI-powered storytelling</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="container my-5">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <!-- Flash Messages -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show" role="alert">
+                                    <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' }} me-2"></i>
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    <!-- Story Generator Form -->
+                    <div class="card shadow-lg border-0">
+                        <div class="card-header bg-primary text-white">
+                            <h3 class="card-title mb-0">
+                                <i class="fas fa-pen-fancy me-2"></i>Create Your Story
+                            </h3>
+                        </div>
+                        <div class="card-body p-4">
+                            <form action="{{ url_for('generate') }}" method="POST" id="storyForm">
+                                <div class="mb-4">
+                                    <label for="story_prompt" class="form-label fw-semibold">
+                                        <i class="fas fa-lightbulb me-2"></i>What kind of story would you like to create?
+                                    </label>
+                                    <textarea 
+                                        class="form-control" 
+                                        id="story_prompt" 
+                                        name="story_prompt" 
+                                        rows="4" 
+                                        placeholder="Enter your story prompt here... (e.g., 'Write a sci-fi story about robots', 'A mystery in a haunted mansion', 'A romance set in Paris')"
+                                        required
+                                        minlength="3"
+                                    ></textarea>
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        Be creative! The more detailed your prompt, the better the story will be.
+                                    </div>
+                                </div>
+                                
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-primary btn-lg" id="generateBtn">
+                                        <i class="fas fa-magic me-2"></i>Generate My Story
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Example Prompts -->
+                    <div class="card mt-4 border-0 bg-light">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="fas fa-lightbulb me-2"></i>Need inspiration? Try these prompts:
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <ul class="list-unstyled">
+                                        <li class="mb-2">
+                                            <i class="fas fa-robot text-primary me-2"></i>
+                                            "A sci-fi story about robots gaining consciousness"
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-ghost text-primary me-2"></i>
+                                            "A mystery in a haunted Victorian mansion"
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-rocket text-primary me-2"></i>
+                                            "An adventure story about space exploration"
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <ul class="list-unstyled">
+                                        <li class="mb-2">
+                                            <i class="fas fa-heart text-primary me-2"></i>
+                                            "A romance story set in a small Italian village"
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-dragon text-primary me-2"></i>
+                                            "A fantasy tale about dragons and magic"
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-detective text-primary me-2"></i>
+                                            "A detective story with an unexpected twist"
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-dark text-white text-center py-4 mt-5">
+            <div class="container">
+                <p class="mb-0">
+                    <i class="fas fa-code me-2"></i>
+                    Built with Flask and Google Gemini API
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Add loading state to the generate button
+        document.getElementById('storyForm').addEventListener('submit', function() {
+            const btn = document.getElementById('generateBtn');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generating Story...';
+            btn.disabled = true;
+        });
+
+        // Auto-resize textarea
+        document.getElementById('story_prompt').addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = this.scrollHeight + 'px';
+        });
+    </script>
+</body>
+</html>

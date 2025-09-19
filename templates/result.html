@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Generated Story - AI Story Generator</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Header Section -->
+        <header class="text-center py-4 bg-gradient">
+            <div class="container">
+                <h1 class="display-5 fw-bold text-white mb-2">
+                    <i class="fas fa-book-open me-3"></i>Your Generated Story
+                </h1>
+                <p class="text-white-50">Here's your AI-generated story!</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="container my-5">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <!-- Original Prompt -->
+                    <div class="card mb-4 border-0 bg-light">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="fas fa-lightbulb me-2"></i>Your Original Prompt:
+                            </h5>
+                            <p class="card-text fst-italic text-muted">"{{ original_prompt }}"</p>
+                        </div>
+                    </div>
+
+                    <!-- Generated Story -->
+                    <div class="card shadow-lg border-0">
+                        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                            <h3 class="card-title mb-0">
+                                <i class="fas fa-magic me-2"></i>Generated Story
+                            </h3>
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-outline-light btn-sm" onclick="copyToClipboard()">
+                                    <i class="fas fa-copy me-1"></i>Copy
+                                </button>
+                                <button type="button" class="btn btn-outline-light btn-sm" onclick="printStory()">
+                                    <i class="fas fa-print me-1"></i>Print
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <div id="storyContent" class="story-content">
+                                {{ generated_story | replace('\n', '<br>') | safe }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="text-center mt-4">
+                        <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg me-3">
+                            <i class="fas fa-plus me-2"></i>Generate Another Story
+                        </a>
+                        <a href="{{ url_for('new_story') }}" class="btn btn-outline-secondary btn-lg">
+                            <i class="fas fa-home me-2"></i>Back to Home
+                        </a>
+                    </div>
+
+                    <!-- Story Stats -->
+                    <div class="card mt-4 border-0 bg-info text-white">
+                        <div class="card-body text-center">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <h6 class="mb-1">
+                                        <i class="fas fa-font me-2"></i>Word Count
+                                    </h6>
+                                    <span class="h4" id="wordCount">-</span>
+                                </div>
+                                <div class="col-md-4">
+                                    <h6 class="mb-1">
+                                        <i class="fas fa-clock me-2"></i>Reading Time
+                                    </h6>
+                                    <span class="h4" id="readingTime">-</span>
+                                </div>
+                                <div class="col-md-4">
+                                    <h6 class="mb-1">
+                                        <i class="fas fa-paragraph me-2"></i>Paragraphs
+                                    </h6>
+                                    <span class="h4" id="paragraphCount">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-dark text-white text-center py-4 mt-5">
+            <div class="container">
+                <p class="mb-0">
+                    <i class="fas fa-code me-2"></i>
+                    Built with Flask and Google Gemini API
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Calculate and display story statistics
+        function calculateStats() {
+            const storyText = document.getElementById('storyContent').textContent;
+            const words = storyText.trim().split(/\s+/).length;
+            const paragraphs = storyText.split(/\n\s*\n/).filter(p => p.trim().length > 0).length;
+            const readingTime = Math.ceil(words / 200); // Average reading speed: 200 words per minute
+            
+            document.getElementById('wordCount').textContent = words;
+            document.getElementById('paragraphCount').textContent = paragraphs;
+            document.getElementById('readingTime').textContent = readingTime + ' min';
+        }
+
+        // Copy story to clipboard
+        function copyToClipboard() {
+            const storyText = document.getElementById('storyContent').textContent;
+            navigator.clipboard.writeText(storyText).then(function() {
+                // Show success message
+                const btn = event.target.closest('button');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check me-1"></i>Copied!';
+                btn.classList.add('btn-success');
+                btn.classList.remove('btn-outline-light');
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.classList.remove('btn-success');
+                    btn.classList.add('btn-outline-light');
+                }, 2000);
+            });
+        }
+
+        // Print story
+        function printStory() {
+            const storyContent = document.getElementById('storyContent').innerHTML;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                    <head>
+                        <title>Generated Story</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; line-height: 1.6; margin: 40px; }
+                            h1 { color: #333; }
+                            .prompt { font-style: italic; color: #666; margin-bottom: 30px; }
+                        </style>
+                    </head>
+                    <body>
+                        <h1>AI Generated Story</h1>
+                        <div class="prompt"><strong>Prompt:</strong> "{{ original_prompt }}"</div>
+                        <div>${storyContent}</div>
+                    </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Calculate stats when page loads
+        document.addEventListener('DOMContentLoaded', calculateStats);
+    </script>
+</body>
+</html>
